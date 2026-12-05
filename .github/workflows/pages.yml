@@ -272,8 +272,56 @@ jobs:
           done
           # sipka jako text, ne emoji (iPhone)
           sed -i "s/↗/↗︎/g" site/index.html site/en/index.html site/de/index.html site/it/index.html
+          # Discord: blok s tlacitkem a QR kodem pod Instagramem + odkaz v zapati
+          python3 -m pip install -q --break-system-packages segno 2>/dev/null || python3 -m pip install -q segno
+          cat > /tmp/discord.py <<'PY'
+          import re, sys, os
+          import segno
+          DISCORD = "https://discord.gg/kRPCnanQs"
+          site = sys.argv[1]
+          T = {
+           "cs": ("Přidej se na náš Discord.", "Výměny karet, novinky z garáže a domluva na setkání sběratelů. Naskenuj QR kód nebo klikni na tlačítko.", "PŘIDAT SE NA DISCORD ↗︎", "NASKENUJ MOBILEM"),
+           "en": ("Join our Discord.", "Card trades, news from the garage and collector meet-up plans. Scan the QR code or tap the button.", "JOIN OUR DISCORD ↗︎", "SCAN WITH YOUR PHONE"),
+           "de": ("Komm auf unseren Discord.", "Kartentausch, News aus der Garage und Planung der Sammlertreffen. Scanne den QR-Code oder tippe auf den Button.", "DISCORD BEITRETEN ↗︎", "MIT DEM HANDY SCANNEN"),
+           "it": ("Unisciti al nostro Discord.", "Scambi di carte, novità dal garage e organizzazione dei raduni. Scansiona il QR code o tocca il pulsante.", "ENTRA NEL DISCORD ↗︎", "SCANSIONA CON IL TELEFONO"),
+          }
+          os.makedirs(site + "/img", exist_ok=True)
+          segno.make(DISCORD, error="m").save(site + "/img/discord-qr.svg", kind="svg", scale=8, border=2, dark="#111111", light="#ffffff", xmldecl=False, svgclass=None, lineclass=None)
+          open(site + "/assets/discord.css", "w").write(
+          ".discord{margin-top:clamp(40px,6vw,72px);padding:clamp(22px,3vw,36px);border:1px solid var(--line);background:var(--bg-2);display:grid;grid-template-columns:1fr auto;gap:24px clamp(24px,4vw,56px);align-items:center}"
+          ".discord .copy{display:grid;gap:14px;justify-items:start}"
+          ".discord h3{margin:0;font-size:clamp(24px,2.6vw,34px);line-height:1.1;letter-spacing:-.01em;font-weight:600;text-transform:uppercase}"
+          ".discord p{margin:0;max-width:52ch}"
+          ".discord .qr{display:grid;gap:10px;justify-items:center;text-decoration:none;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.22em}"
+          ".discord .qr img{width:clamp(132px,13vw,168px);height:auto;background:#fff;padding:8px;border:1px solid var(--line)}"
+          "@media (max-width:640px){.discord{grid-template-columns:1fr}.discord .qr{display:none}}")
+          n = 0
+          for lang in ("cs", "en", "de", "it"):
+              path = site + ("/index.html" if lang == "cs" else "/%s/index.html" % lang)
+              s = open(path, encoding="utf-8").read()
+              h, p, b, q = T[lang]
+              block = ('<div class="wrap"><div class="discord" id="discord">'
+                '<div class="copy"><div class="eyebrow">DISCORD</div><h3>' + h + '</h3><p>' + p + '</p>'
+                '<a class="btn primary" href="' + DISCORD + '" target="_blank" rel="noopener" onclick="window.rlTrack&&rlTrack(\'discord_click\',{placement:\'instagram\'})">' + b + '</a></div>'
+                '<a class="qr" href="' + DISCORD + '" target="_blank" rel="noopener" aria-label="Discord QR"><img src="/img/discord-qr.svg" alt="QR kód Discord reLEGENDS COLLECTION" width="168" height="168" loading="lazy"><span>' + q + '</span></a>'
+                '</div></div>')
+              m = re.search(r'(<section class="band" id="instagram">.*?)(</section>)', s, re.S)
+              if not m: sys.exit("instagram section not found in " + path)
+              s = s[:m.start(2)] + block + "\n" + s[m.start(2):]
+              fl = re.search(r'(<div class="foot-links">.*?)(</div>)', s, re.S)
+              if fl and "discord" not in fl.group(1):
+                  seg = fl.group(1)
+                  mi = re.search(r'<a [^>]*instagram\.com[^>]*>.*?</a>', seg, re.S)
+                  link = '<a href="' + DISCORD + '" target="_blank" rel="noopener">DISCORD ↗︎</a>'
+                  seg = seg[:mi.end()] + "\n      " + link + seg[mi.end():] if mi else seg + link
+                  s = s[:fl.start(1)] + seg + s[fl.end(1):]
+              s = s.replace("</head>", '<link rel="stylesheet" href="/assets/discord.css"></head>', 1)
+              open(path, "w", encoding="utf-8").write(s); n += 1
+          print("discord block added to", n, "pages")
+          PY
+          python3 /tmp/discord.py site
           # verze souboru proti starym kopiim v prohlizeci
-          sed -i "s#/assets/\(layout\|trail\|divider\|final\|fix\|partners\)\.\(css\|js\)\"#/assets/\1.\2?v=${GITHUB_SHA::8}\"#g" site/index.html site/en/index.html site/de/index.html site/it/index.html
+          sed -i "s#/assets/\(layout\|trail\|divider\|final\|fix\|partners\|discord\)\.\(css\|js\)\"#/assets/\1.\2?v=${GITHUB_SHA::8}\"#g" site/index.html site/en/index.html site/de/index.html site/it/index.html
           find site -type f | sort
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
