@@ -341,6 +341,8 @@ jobs:
           echo 'div.partner:not(.placeholder){cursor:inherit}' >> site/assets/fix.css
           # verze souboru proti starym kopiim v prohlizeci
           sed -i "s#/assets/\(layout\|trail\|divider\|final\|fix\|partners\|discord\)\.\(css\|js\)\"#/assets/\1.\2?v=${GITHUB_SHA::8}\"#g" site/index.html site/en/index.html site/de/index.html site/it/index.html
+          # Series 02: samostatna one-page (/series-02/ ve 4 jazycich) + Founders Series vyprodana na hlavni strance
+          python3 series-02/build.py site
           find site -type f | sort
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
