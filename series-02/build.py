@@ -7,7 +7,7 @@ import json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from texts import T, SR, CHAPTERS, SHOP_VOUCHER, DISCORD, INSTAGRAM  # noqa: E402
+from texts import T, SR, CHAPTERS, SHOP_TICKET, DISCORD, INSTAGRAM  # noqa: E402
 
 SITE = sys.argv[1]
 BASE = "https://collection.relegends.cz"
@@ -42,19 +42,19 @@ def set_i18n(html, key, value):
 
 # ---------------------------------------------------------------- obrazky
 img_dir = os.path.join(SITE, "img")
-for f in ("s02-voucher.webp", "s02-abarth.webp", "og-series-02.jpg"):
+for f in ("s02-ticket.webp", "s02-abarth.webp", "og-series-02.jpg"):
     shutil.copy(os.path.join(HERE, "img", f), os.path.join(img_dir, f))
 
 PAGE_CSS = """
 .s2-hero .hero{align-items:center}
 .s2-hero .hero-car{display:grid;place-items:center}
-.s2-voucher{width:min(420px,78vw);height:auto;filter:drop-shadow(0 30px 40px rgba(17,17,17,.22));transform:rotate(3deg);transition:transform .5s cubic-bezier(.3,.7,.2,1)}
-@media (hover:hover){.s2-voucher:hover{transform:rotate(0) translateY(-6px)}}
+.s2-ticket{width:min(420px,78vw);height:auto;filter:drop-shadow(0 30px 40px rgba(17,17,17,.22));transform:rotate(3deg);transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+@media (hover:hover){.s2-ticket:hover{transform:rotate(0) translateY(-6px)}}
 .s2-hero .status{margin:0}
 .s2-hero h1{font-size:clamp(40px,5.4vw,88px);overflow-wrap:anywhere}
 .s2-hero h1 em{white-space:normal}
 @media (max-width:520px){.s2-hero h1{font-size:clamp(30px,9vw,40px)}}
-.s2-hero .hero-car img.s2-voucher{width:min(420px,78vw)!important;max-width:100%}
+.s2-hero .hero-car img.s2-ticket{width:min(420px,78vw)!important;max-width:100%}
 .s2-buy .note,.s2-small,.s2-tiers+.note{letter-spacing:normal;text-transform:none;font-family:var(--body)}
 .s2-buy .stats{width:100%}
 .s2-buy .stats b{font-size:clamp(26px,3.2vw,44px)}
@@ -97,7 +97,7 @@ PAGE_CSS = """
 .status a:hover{text-decoration:underline}
 nav .s2-nav{color:var(--red)}
 @media (max-width:1100px){.s2-new{grid-template-columns:repeat(2,1fr)}.s2-chapters{grid-template-columns:repeat(3,1fr)}}
-@media (max-width:820px){.s2-steps,.s2-tiers{grid-template-columns:1fr}.s2-one{grid-template-columns:1fr}.s2-s1{grid-template-columns:1fr}.s2-chapters{grid-template-columns:repeat(2,1fr)}.s2-hero .hero-car img.s2-voucher{width:min(250px,62vw)!important}.s2-hero .hero-car{order:-1}}
+@media (max-width:820px){.s2-steps,.s2-tiers{grid-template-columns:1fr}.s2-one{grid-template-columns:1fr}.s2-s1{grid-template-columns:1fr}.s2-chapters{grid-template-columns:repeat(2,1fr)}.s2-hero .hero-car img.s2-ticket{width:min(250px,62vw)!important}.s2-hero .hero-car{order:-1}}
 """
 
 
@@ -144,10 +144,10 @@ def series_block(l, current):
     main = MAIN[l]
     if current == 1:
         a1 = '<a class="btn" href="#garaz">%s</a><a class="btn primary" href="#partneri">%s ↗︎</a>' % (r["s1_b1"], r["s1_b2"])
-        a2 = '<a class="btn primary" href="%s">%s →</a><a class="btn" href="%s">%s ↗︎</a>' % (S2[l], r["s2_b1"], SHOP_VOUCHER, r["s2_b2"])
+        a2 = '<a class="btn primary" href="%s">%s →</a><a class="btn" href="%s">%s ↗︎</a>' % (S2[l], r["s2_b1"], SHOP_TICKET, r["s2_b2"])
     else:
         a1 = '<a class="btn" href="%s#garaz">%s</a><a class="btn" href="%s#partneri">%s</a>' % (main, r["s1_b1"], main, r["s1_b2"])
-        a2 = '<a class="btn primary" href="%s">%s ↗︎</a><span class="sr-here">%s</span>' % (SHOP_VOUCHER, r["s2_b2"], r["here"])
+        a2 = '<a class="btn primary" href="%s">%s ↗︎</a><span class="sr-here">%s</span>' % (SHOP_TICKET, r["s2_b2"], r["here"])
     def li(x): return "".join("<li>%s</li>" % v for v in x)
     return f"""
 <section class="band sr-band" id="serie">
@@ -198,8 +198,8 @@ def build_page(l, src):
     panel = "".join('<a href="#%s"><span>%s</span> <span class="pn">%02d</span></a>' % (i, n, k + 1)
                     for k, (i, n) in enumerate(zip(ids, t["nav"][:4])))
     panel += '<a href="%s"><span>%s</span> <span class="pn">↗︎</span></a>' % (MAIN[l], t["nav"][4])
-    buy = ('<a class="btn primary" href="%s" onclick="window.rlTrack&&rlTrack(\'s2_voucher_click\',{placement:\'%%s\'})">%%s</a>'
-           % SHOP_VOUCHER)
+    buy = ('<a class="btn primary" href="%s" onclick="window.rlTrack&&rlTrack(\'s2_ticket_click\',{placement:\'%%s\'})">%%s</a>'
+           % SHOP_TICKET)
 
     steps = "".join('<div><span class="k">%s</span><h3>%s</h3><p>%s</p></div>' % s for s in t["steps"])
     stats = "".join('<div><b>%s</b><span>%s</span></div>' % s for s in t["box_stats"])
@@ -238,7 +238,7 @@ def build_page(l, src):
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" as="image" href="/img/s02-voucher.webp" fetchpriority="high">
+<link rel="preload" as="image" href="/img/s02-ticket.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap">
@@ -254,7 +254,7 @@ def build_page(l, src):
     <div class="nav-links">{nav_links}</div>
     <div class="nav-actions">
       <div class="lang" role="group" aria-label="Jazyk / Language">{lang_btns}</div>
-      <a class="btn primary" href="{SHOP_VOUCHER}"><span class="btn-long">{t['cta']}</span><span class="btn-short">{t['cta_short']}</span></a>
+      <a class="btn primary" href="{SHOP_TICKET}"><span class="btn-long">{t['cta']}</span><span class="btn-short">{t['cta_short']}</span></a>
       <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="navPanel" aria-label="Menu"><span></span></button>
     </div>
   </div>
@@ -276,7 +276,7 @@ def build_page(l, src):
         <a class="btn" href="#predprodej">{t['hero_btn2']}</a>
       </div>
     </div>
-    <div class="hero-car"><img class="s2-voucher" src="/img/s02-voucher.webp" alt="{t['hero_alt']}" width="720" height="1008" fetchpriority="high"></div>
+    <div class="hero-car"><img class="s2-ticket" src="/img/s02-ticket.webp" alt="{t['hero_alt']}" width="720" height="1008" fetchpriority="high"></div>
   </div>
   <div class="ticker"><span>SERIES 02</span><span>PRESALE</span><span>LEGACY 02</span><span>2027</span></div>
 </div></header>
