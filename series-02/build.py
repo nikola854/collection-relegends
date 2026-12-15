@@ -7,7 +7,7 @@ import json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from texts import T, SHOP_VOUCHER, DISCORD, INSTAGRAM  # noqa: E402
+from texts import T, SR, CHAPTERS, SHOP_VOUCHER, DISCORD, INSTAGRAM  # noqa: E402
 
 SITE = sys.argv[1]
 BASE = "https://collection.relegends.cz"
@@ -85,6 +85,12 @@ PAGE_CSS = """
 .s2-chap .q{display:grid;place-items:center;font-size:clamp(44px,6vw,84px);font-weight:300;color:rgba(17,17,17,.18)}
 .s2-chap .t{font-size:12px;letter-spacing:.16em;text-transform:uppercase;line-height:1.35}
 .s2-chap .t small{display:block;color:var(--red);letter-spacing:.3em;font-size:10px;margin-bottom:4px}
+.s2-chap.v-live{border-color:var(--red)}
+.s2-chap.v-live .t small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:1px;animation:s2p 1.4s infinite}
+.s2-chap.v-done .t small{color:var(--fg)}
+.s2-chap.v-plan .t small{color:var(--muted)}
+@keyframes s2p{50%{opacity:.25}}
+.s2-vote-note{margin:22px 0 0;max-width:70ch;color:var(--muted)}
 .s2-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(24px,3vw,36px)}
 .s2-s1{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end}
 .status a{color:var(--red);text-decoration:none;white-space:nowrap}
@@ -93,6 +99,81 @@ nav .s2-nav{color:var(--red)}
 @media (max-width:1100px){.s2-new{grid-template-columns:repeat(2,1fr)}.s2-chapters{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:820px){.s2-steps,.s2-tiers{grid-template-columns:1fr}.s2-one{grid-template-columns:1fr}.s2-s1{grid-template-columns:1fr}.s2-chapters{grid-template-columns:repeat(2,1fr)}.s2-hero .hero-car img.s2-voucher{width:min(250px,62vw)!important}.s2-hero .hero-car{order:-1}}
 """
+
+
+SERIES_CSS = """
+.sr-band{padding-top:clamp(40px,6vw,80px)}
+.sr-list{display:grid;gap:clamp(16px,2vw,24px);margin-top:clamp(24px,3vw,40px)}
+.sr-row{display:grid;grid-template-columns:auto minmax(220px,1fr) auto minmax(210px,250px);align-items:center;gap:clamp(18px,3vw,44px);padding:clamp(20px,2.6vw,34px) clamp(20px,3vw,40px);background:var(--bg-2);border:1px solid var(--line);position:relative;overflow:hidden;text-decoration:none;color:inherit}
+.sr-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+.sr-row.s2{background:linear-gradient(120deg,#fff 0%,#fbf7ec 60%,#f3e8cc 100%);border-color:#d9c38e}
+.sr-row.s2::before{background:linear-gradient(#e9d48f,#b08a3e)}
+.sr-num{display:grid;line-height:1}
+.sr-num small{font-size:12px;letter-spacing:.36em;color:var(--muted)}
+.sr-num b{font-size:clamp(64px,8vw,120px);font-weight:600;letter-spacing:-.04em;line-height:.9;margin-top:6px}
+.sr-num i{font-style:normal;font-size:13px;letter-spacing:.2em;text-transform:uppercase;margin-top:10px}
+.sr-txt ul{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.sr-txt li{font-size:16px}
+.sr-txt li:first-child{font-weight:600;font-size:clamp(18px,1.6vw,22px);margin-bottom:6px}
+.sr-st{display:inline-block;font-size:11px;letter-spacing:.28em;padding:6px 12px;border:1px solid currentColor;margin-bottom:14px}
+.sr-row.s1 .sr-st{color:var(--muted)}
+.sr-row.s2 .sr-st{color:#9a7428;background:rgba(255,255,255,.6)}
+.sr-cards{display:flex;justify-content:center;min-height:150px}
+.sr-cards>*{width:clamp(64px,6vw,96px);aspect-ratio:63.5/88.9;border-radius:6px;box-shadow:0 10px 22px rgba(17,17,17,.2);margin-left:-18px;object-fit:cover;flex:none;transform:rotate(var(--r,0deg));transition:transform .3s}
+.sr-cards>*:first-child{margin-left:0}
+.sr-row:hover .sr-cards>*{transform:rotate(0) translateY(-4px)}
+.sr-q{display:grid;place-items:center;background:linear-gradient(160deg,#fff,#e7e7e9);border:1px solid var(--line);font-size:34px;font-weight:300;color:rgba(17,17,17,.2)}
+.sr-gold{display:grid;place-items:center;background:#f4f4f2;border:5px solid #c9a75a;box-shadow:0 10px 22px rgba(17,17,17,.2),inset 0 0 0 1px #8e6c2a}
+.sr-gold img{width:82%;height:auto}
+.sr-act{display:grid;gap:10px;justify-items:stretch}
+.sr-act .btn{text-align:center;justify-content:center}
+.sr-here{font-size:11px;letter-spacing:.28em;color:var(--muted);text-align:center}
+@media (max-width:1100px){.sr-row{grid-template-columns:auto 1fr;}.sr-cards{grid-column:1/-1;order:3;justify-content:flex-start}.sr-act{grid-column:1/-1;order:4;grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.sr-row{grid-template-columns:1fr}.sr-act{grid-template-columns:1fr}.sr-num b{font-size:72px}}
+"""
+
+
+def series_block(l, current):
+    r = SR[l]
+    s1_imgs = ["/img/918d9a24.webp", "/img/cards/G01.webp", "/img/cards/G10.webp", "/img/1bc0b3c6.webp", "/img/cards/G05.webp"]
+    rots = ["-6deg", "-3deg", "0deg", "3deg", "6deg"]
+    s1c = "".join('<img src="%s" alt="" loading="lazy" style="--r:%s">' % (u, rr) for u, rr in zip(s1_imgs, rots))
+    s2c = ('<span class="sr-q" style="--r:-6deg">?</span><span class="sr-q" style="--r:-3deg">?</span>'
+           '<span class="sr-gold"><img src="/img/s02-abarth.webp" alt="" loading="lazy"></span>'
+           '<span class="sr-q" style="--r:3deg">?</span><span class="sr-q" style="--r:6deg">?</span>')
+    main = MAIN[l]
+    if current == 1:
+        a1 = '<a class="btn" href="#garaz">%s</a><a class="btn primary" href="#partneri">%s ↗︎</a>' % (r["s1_b1"], r["s1_b2"])
+        a2 = '<a class="btn primary" href="%s">%s →</a><a class="btn" href="%s">%s ↗︎</a>' % (S2[l], r["s2_b1"], SHOP_VOUCHER, r["s2_b2"])
+    else:
+        a1 = '<a class="btn" href="%s#garaz">%s</a><a class="btn" href="%s#partneri">%s</a>' % (main, r["s1_b1"], main, r["s1_b2"])
+        a2 = '<a class="btn primary" href="%s">%s ↗︎</a><span class="sr-here">%s</span>' % (SHOP_VOUCHER, r["s2_b2"], r["here"])
+    def li(x): return "".join("<li>%s</li>" % v for v in x)
+    return f"""
+<section class="band sr-band" id="serie">
+  <div class="wrap">
+    <div class="eyebrow">{r['eb']}</div>
+    <h2 style="margin-top:24px">{r['h2']}</h2>
+    <div class="sr-list">
+      <div class="sr-row s2">
+        <div class="sr-num"><small>SERIES</small><b>02</b><i>2027</i></div>
+        <div class="sr-txt"><span class="sr-st">{r['s2_st']}</span><ul>{li(r['s2'])}</ul></div>
+        <div class="sr-cards" aria-hidden="true">{s2c}</div>
+        <div class="sr-act">{a2}</div>
+      </div>
+      <div class="sr-row s1">
+        <div class="sr-num"><small>SERIES</small><b>01</b><i>2026</i></div>
+        <div class="sr-txt"><span class="sr-st">{r['s1_st']}</span><ul>{li(r['s1'])}</ul></div>
+        <div class="sr-cards" aria-hidden="true">{s1c}</div>
+        <div class="sr-act">{a1}</div>
+      </div>
+    </div>
+  </div>
+</section>
+"""
+
+
+PAGE_CSS += SERIES_CSS
 open(os.path.join(SITE, "assets", "series-02.css"), "w", encoding="utf-8").write(PAGE_CSS)
 
 
@@ -128,8 +209,11 @@ def build_page(l, src):
     for name, lbl, p in t["tiers"]:
         cls = "tier" + (" pod" if name == "PODIUM" else " champ" if name == "CHAMPION" else "")
         tiers += '<div class="%s"><span class="eyebrow">%s</span><span class="big">%s</span><p>%s</p></div>' % (cls, lbl, name, p)
-    chaps = "".join('<div class="s2-chap" aria-label="%s"><span class="q">?</span><span class="t"><small>%s</small>%s</span></div>'
-                    % (c, t["soon"], c) for c in t["chapters"])
+    chaps = ""
+    for name, st, when in CHAPTERS:
+        label = t["vote"][st] + ((" " + when[l]) if when else "")
+        chaps += ('<div class="s2-chap v-%s" aria-label="%s"><span class="q">?</span><span class="t"><small>%s</small>%s</span></div>'
+                  % (st, name, label, name))
 
     return f"""<!doctype html>
 <html lang="{l}">
@@ -252,6 +336,7 @@ def build_page(l, src):
     <h2 style="margin-top:30px">{t['cars_h2']}</h2>
     <p style="max-width:62ch">{t['cars_p']}</p>
     <div class="s2-chapters">{chaps}</div>
+    <p class="s2-vote-note">{t['vote_note']}</p>
     <div class="s2-ctas">
       <a class="btn primary" href="{INSTAGRAM}" target="_blank" rel="noopener">{t['cars_btn1']}</a>
       <a class="btn" href="{DISCORD}" target="_blank" rel="noopener" onclick="window.rlTrack&&rlTrack('discord_click',{{placement:'series02'}})">{t['cars_btn2']}</a>
@@ -259,19 +344,7 @@ def build_page(l, src):
   </div>
 </section>
 
-<section class="band" id="founders">
-  <div class="wrap s2-s1">
-    <div class="copy">
-      <div class="eyebrow">{t['s1_eb']}</div>
-      <h2>{t['s1_h2']}</h2>
-      <p>{t['s1_p']}</p>
-    </div>
-    <div class="s2-ctas">
-      <a class="btn primary" href="{MAIN[l]}#partneri">{t['s1_btn1']}</a>
-      <a class="btn" href="{MAIN[l]}#garaz">{t['s1_btn2']}</a>
-    </div>
-  </div>
-</section>
+{series_block(l, 2)}
 
 <section class="finale-band">
   <div class="speed" aria-hidden="true"></div>
@@ -339,6 +412,10 @@ for l in LANGS:
     hb = one(r'<a class="btn" href="#garaz" data-i18n="hero_browse">.*?</a>', s, "hero_browse")
     s = s[:hb.start()] + '<a class="btn" href="%s" data-i18n="s2_btn">%s</a>\n        ' % (S2[l], t["m_s2_btn"]) + s[hb.start():]
     s = s.replace("</head>", '<link rel="stylesheet" href="/assets/series-02.css%s"></head>' % VER, 1)
+    hd = s.find("</header>")
+    if hd < 0:
+        sys.exit("series-02: chybi </header>")
+    s = s[:hd + 9] + "\n" + series_block(l, 1) + s[hd + 9:]
     open(main_path(l), "w", encoding="utf-8").write(s)
 print("series-02: hlavni stranky upraveny")
 
