@@ -134,12 +134,7 @@ SERIES_CSS = """
 
 
 
-import qrcode, qrcode.image.svg  # noqa: E402
-_qr = qrcode.QRCode(border=0, error_correction=qrcode.constants.ERROR_CORRECT_M)
-_qr.add_data(DISCORD); _qr.make(fit=True)
-_m = _qr.get_matrix(); _n = len(_m)
-QR_SVG = ('<svg class="s2-qr-img" viewBox="0 0 %d %d" role="img" aria-label="QR Discord" shape-rendering="crispEdges">' % (_n, _n)
-          + "".join('<rect x="%d" y="%d" width="1" height="1"/>' % (x, y) for y in range(_n) for x in range(_n) if _m[y][x]) + "</svg>")
+QR_SVG = open(os.path.join(HERE, "discord-qr.svg"), encoding="utf-8").read()  # QR na DISCORD (vygenerovano predem)
 
 
 def series_block(l, current):
