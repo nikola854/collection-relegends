@@ -76,7 +76,7 @@ PAGE_CSS = """
 .s2-one{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,56px);align-items:center;margin-top:clamp(36px,5vw,64px);padding:clamp(22px,3vw,40px);background:var(--bg-2);border:1px solid var(--line)}
 .s2-one img{width:clamp(160px,22vw,280px);height:auto}
 .s2-one h3{margin:10px 0 8px;font-size:clamp(24px,2.6vw,34px)}
-.s2-one p{margin:0;max-width:56ch}
+.s2-one p{margin:0;max-width:56ch}.s2-champ{list-style:none;margin:16px 0;padding:0;display:grid;gap:8px}.s2-champ li{padding:10px 14px;background:#fff;border:1px solid var(--line);font-size:15px}.s2-champ b{color:#c9a75a;letter-spacing:.12em;margin-right:10px;font-size:12px}.s2-one p.note{font-size:13px;color:var(--muted)}
 .s2-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px);margin-top:clamp(28px,4vw,48px)}
 .s2-tiers .tier .big{font-size:clamp(34px,4.4vw,60px)}
 .s2-tiers .champ{background:linear-gradient(135deg,#fff 0%,#f6efd9 45%,#fff 55%,#efe4c2 100%);border-color:#c8a75a}
