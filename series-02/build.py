@@ -7,7 +7,7 @@ import json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from texts import T, SR, CHAPTERS, SHOP_TICKET, DISCORD, INSTAGRAM  # noqa: E402
+from texts import T, SR, INTRO, LEG_QR, CHAPTERS, SHOP_TICKET, DISCORD, INSTAGRAM  # noqa: E402
 
 SITE = sys.argv[1]
 BASE = "https://collection.relegends.cz"
@@ -65,7 +65,7 @@ PAGE_CSS = """
 .s2-steps p{margin:0;color:var(--muted)}
 .s2-buy{display:grid;gap:18px;justify-items:start}
 .s2-buy .note,.s2-small{font-size:13px;color:var(--muted);margin:0}
-.s2-leg{margin-top:clamp(36px,5vw,64px)}
+.s2-leg{margin-top:clamp(36px,5vw,64px);position:relative;padding-right:clamp(0px,30vw,380px)}.s2-qr{position:absolute;right:clamp(24px,4vw,56px);top:50%;transform:translateY(-50%);width:260px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-decoration:none;color:inherit}.s2-qr-img{width:180px;height:180px;padding:14px;background:#fff;border:1px solid #d9d9dc;fill:#111}.s2-qr-t{font-weight:600;font-size:16px}.s2-qr-p{font-size:14px;line-height:1.5;color:#555}.s2-qr-u{font-size:11px;letter-spacing:.2em;color:#d72a36}@media (max-width:900px){.s2-leg{padding-right:inherit}.s2-qr{position:static;transform:none;margin-top:28px;width:auto}}
 .s2-leg ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
 .s2-leg li{padding-left:22px;position:relative}
 .s2-leg li::before{content:"";position:absolute;left:0;top:.8em;width:12px;height:1px;background:var(--red)}
@@ -81,7 +81,7 @@ PAGE_CSS = """
 .s2-tiers .tier .big{font-size:clamp(34px,4.4vw,60px)}
 .s2-tiers .champ{background:linear-gradient(135deg,#fff 0%,#f6efd9 45%,#fff 55%,#efe4c2 100%);border-color:#c8a75a}
 .s2-chapters{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(10px,1.4vw,20px);margin-top:clamp(28px,4vw,48px)}
-.s2-chap{aspect-ratio:63.5/88.9;border-radius:10px;background:linear-gradient(160deg,#fff,#e9e9eb);border:1px solid var(--line);box-shadow:0 14px 28px rgba(17,17,17,.10);display:grid;grid-template-rows:1fr auto;padding:14px;position:relative;overflow:hidden}
+.s2-chap{aspect-ratio:63.5/88.9;border-radius:0;background:linear-gradient(160deg,#fff,#e9e9eb);border:1px solid var(--line);box-shadow:0 14px 28px rgba(17,17,17,.10);display:grid;grid-template-rows:1fr auto;padding:14px;position:relative;overflow:hidden}
 .s2-chap .q{display:grid;place-items:center;font-size:clamp(44px,6vw,84px);font-weight:300;color:rgba(17,17,17,.18)}
 .s2-chap .t{font-size:12px;letter-spacing:.16em;text-transform:uppercase;line-height:1.35}
 .s2-chap .t small{display:block;color:var(--red);letter-spacing:.3em;font-size:10px;margin-bottom:4px}
@@ -119,7 +119,7 @@ SERIES_CSS = """
 .sr-row.s1 .sr-st{color:var(--muted)}
 .sr-row.s2 .sr-st{color:#9a7428;background:rgba(255,255,255,.6)}
 .sr-cards{display:flex;justify-content:center;min-height:150px}
-.sr-cards>*{width:clamp(64px,6vw,96px);aspect-ratio:63.5/88.9;border-radius:6px;box-shadow:0 10px 22px rgba(17,17,17,.2);margin-left:-18px;object-fit:cover;flex:none;transform:rotate(var(--r,0deg));transition:transform .3s}
+.sr-cards>*{width:clamp(64px,6vw,96px);aspect-ratio:63.5/88.9;border-radius:0;box-shadow:0 10px 22px rgba(17,17,17,.2);margin-left:-18px;object-fit:cover;flex:none;transform:rotate(var(--r,0deg));transition:transform .3s}
 .sr-cards>*:first-child{margin-left:0}
 .sr-row:hover .sr-cards>*{transform:rotate(0) translateY(-4px)}
 .sr-q{display:grid;place-items:center;background:linear-gradient(160deg,#fff,#e7e7e9);border:1px solid var(--line);font-size:34px;font-weight:300;color:rgba(17,17,17,.2)}
@@ -131,6 +131,15 @@ SERIES_CSS = """
 @media (max-width:1100px){.sr-row{grid-template-columns:auto 1fr;}.sr-cards{grid-column:1/-1;order:3;justify-content:flex-start}.sr-act{grid-column:1/-1;order:4;grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.sr-row{grid-template-columns:1fr}.sr-act{grid-template-columns:1fr}.sr-num b{font-size:72px}}
 """
+
+
+
+import qrcode, qrcode.image.svg  # noqa: E402
+_qr = qrcode.QRCode(border=0, error_correction=qrcode.constants.ERROR_CORRECT_M)
+_qr.add_data(DISCORD); _qr.make(fit=True)
+_m = _qr.get_matrix(); _n = len(_m)
+QR_SVG = ('<svg class="s2-qr-img" viewBox="0 0 %d %d" role="img" aria-label="QR Discord" shape-rendering="crispEdges">' % (_n, _n)
+          + "".join('<rect x="%d" y="%d" width="1" height="1"/>' % (x, y) for y in range(_n) for x in range(_n) if _m[y][x]) + "</svg>")
 
 
 def series_block(l, current):
@@ -173,7 +182,19 @@ def series_block(l, current):
 """
 
 
-PAGE_CSS += SERIES_CSS
+PAGE_CSS += SERIES_CSS + """
+.rl-intro .hero{grid-template-columns:1fr!important;min-height:0!important}
+.rl-intro .hero-car,.rl-intro .ticker{display:none!important}
+.rl-intro .copy{max-width:760px}
+.rl-intro{padding-bottom:0!important}
+.rl-intro + .sr-band{padding-top:28px!important}
+.rl-intro .hero{padding-top:44px!important;padding-bottom:8px!important}
+.rl-intro h1{font-size:clamp(40px,5.2vw,72px)!important;line-height:1!important}
+.rl-intro .copy p{max-width:640px}
+.rl-intro .meta{margin-top:18px!important}
+.rl-intro + .sr-band h2{font-size:clamp(26px,3vw,40px)!important;margin-top:14px!important}
+.rl-intro + .sr-band .sr-list{margin-top:22px!important}
+"""
 open(os.path.join(SITE, "assets", "series-02.css"), "w", encoding="utf-8").write(PAGE_CSS)
 
 
@@ -304,6 +325,12 @@ def build_page(l, src):
       <h3>{t['leg_h']}</h3>
       <p>{t['leg_p']}</p>
       <ul>{rules}</ul>
+      <a class="s2-qr" href="{DISCORD}" target="_blank" rel="noopener">
+        {QR_SVG}
+        <span class="s2-qr-t">{LEG_QR[l]['t']}</span>
+        <span class="s2-qr-p">{LEG_QR[l]['p']}</span>
+        <span class="s2-qr-u">discord.gg/kRPCnanQs ↗︎</span>
+      </a>
     </div>
   </div>
 </section>
@@ -392,7 +419,8 @@ for l in LANGS:
         tx = T[x]
         D[x].update({"hero_status": tx["m_status"], "buy_long": tx["m_buy_long"], "buy_short": tx["m_buy_short"],
                      "lv_series_k": tx["m_series_k"], "lv_series": tx["m_series"],
-                     "s2_nav": tx["m_s2_nav"], "s2_btn": tx["m_s2_btn"]})
+                     "s2_nav": tx["m_s2_nav"], "s2_btn": tx["m_s2_btn"],
+                     "hero_p": INTRO[x]["hero_p"], "hero_meta": INTRO[x]["hero_meta"]})
     s = s[:m.start(1)] + json.dumps(D, ensure_ascii=False) + s[m.end(1):]
     for k, v in (("hero_status", t["m_status"]), ("buy_long", t["m_buy_long"]), ("buy_short", t["m_buy_short"]),
                  ("lv_series_k", t["m_series_k"]), ("lv_series", t["m_series"])):
@@ -416,6 +444,17 @@ for l in LANGS:
     if hd < 0:
         sys.exit("series-02: chybi </header>")
     s = s[:hd + 9] + "\n" + series_block(l, 1) + s[hd + 9:]
+    # uvod = rozcestnik: zakladni info + hned pod tim vyber serie (styl Monarchs)
+    it = INTRO[l]
+    for k in ("hero_p", "hero_meta"):
+        s, n = set_i18n(s, k, it[k])
+        if n == 0:
+            sys.exit("series-02: na hlavni strance chybi " + k)
+    st = one(r'\s*<p class="status" data-i18n="hero_status">.*?</p>', s, "hero_status p")
+    s = s[:st.start()] + s[st.end():]
+    ct = one(r'\s*<div class="ctas">.*?</div>', s, "hero ctas")
+    s = s[:ct.start()] + s[ct.end():]
+    s = s.replace('<header class="hero-band" id="start">', '<header class="hero-band rl-intro" id="start">', 1)
     open(main_path(l), "w", encoding="utf-8").write(s)
 print("series-02: hlavni stranky upraveny")
 

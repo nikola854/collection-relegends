@@ -38,7 +38,7 @@ T = {
  "new_h2": "Víc aut. <em>Víc světla. Víc vzácností.</em>",
  "new_p": "Series 02 navazuje na Founders Series, ale v mnohém je jiná. Pořád platí to hlavní: každá karta patří skutečnému autu, které prošlo garáží ReLegends.",
  "new": [("Víc aut", "Rozdělených do pěti kapitol, od japonských legend po nenápadné poklady."),
-         ("Světlejší karty", "Nový vzhled, zaoblené rohy a stejný formát 63,5 × 88,9 mm."),
+         ("Světlejší karty", "Nový vzhled, stejný formát 63,5 × 88,9 mm a hranaté rohy jako u první série."),
          ("Nové úrovně", "GRID, PODIUM a nově CHAMPION. Vzácnější edice jsou číslované."),
          ("Boxy", "Nově i celé boxy s garancí lepší karty v každém z nich."),
          ("Za hranicemi", "Series 02 vyjde i v zahraničí, nejen v Česku.")],
@@ -104,7 +104,7 @@ T = {
  "new_h2": "More cars. <em>More light. More rarities.</em>",
  "new_p": "Series 02 builds on the Founders Series, but it differs in many ways. The core stays the same: every card belongs to a real car that passed through the ReLegends garage.",
  "new": [("More cars", "Split into five chapters, from Japanese legends to hidden gems."),
-         ("Lighter cards", "A new look, rounded corners and the same 63.5 × 88.9 mm format."),
+         ("Lighter cards", "A new look, the same 63.5 × 88.9 mm format and square corners like the first series."),
          ("New tiers", "GRID, PODIUM and now CHAMPION. Rarer editions are numbered."),
          ("Boxes", "Now also full boxes, each with a guaranteed better card."),
          ("Beyond borders", "Series 02 will also be released abroad, not just in Czechia.")],
@@ -169,7 +169,7 @@ T = {
  "new_h2": "Mehr Autos. <em>Mehr Licht. Mehr Raritäten.</em>",
  "new_p": "Series 02 knüpft an die Founders Series an, ist aber in vielem anders. Das Wichtigste bleibt: Jede Karte gehört zu einem echten Auto, das durch die ReLegends-Garage gegangen ist.",
  "new": [("Mehr Autos", "Aufgeteilt in fünf Kapitel, von japanischen Legenden bis zu versteckten Schätzen."),
-         ("Hellere Karten", "Neuer Look, abgerundete Ecken und dasselbe Format 63,5 × 88,9 mm."),
+         ("Hellere Karten", "Neuer Look, dasselbe Format 63,5 × 88,9 mm und eckige Ecken wie bei der ersten Serie."),
          ("Neue Stufen", "GRID, PODIUM und neu CHAMPION. Seltenere Editionen sind nummeriert."),
          ("Boxen", "Neu auch ganze Boxen, jede mit einer garantiert besseren Karte."),
          ("Über die Grenzen", "Series 02 erscheint auch im Ausland, nicht nur in Tschechien.")],
@@ -234,7 +234,7 @@ T = {
  "new_h2": "Più auto. <em>Più luce. Più rarità.</em>",
  "new_p": "La Series 02 segue la Founders Series, ma è diversa sotto molti aspetti. L'essenziale resta: ogni carta appartiene a un'auto vera passata dal garage ReLegends.",
  "new": [("Più auto", "Divise in cinque capitoli, dalle leggende giapponesi ai tesori nascosti."),
-         ("Carte più luminose", "Nuovo look, angoli arrotondati e lo stesso formato 63,5 × 88,9 mm."),
+         ("Carte più luminose", "Nuovo look, lo stesso formato 63,5 × 88,9 mm e angoli squadrati come nella prima serie."),
          ("Nuovi livelli", "GRID, PODIUM e ora CHAMPION. Le edizioni più rare sono numerate."),
          ("Box", "Ora anche box interi, ognuno con una carta migliore garantita."),
          ("Oltre i confini", "La Series 02 uscirà anche all'estero, non solo in Rep. Ceca.")],
@@ -282,3 +282,25 @@ CHAPTERS = [
     ("Supercar Legends",  "plan", {"cs": "19. 12.", "en": "19 DEC", "de": "19.12.", "it": "19/12"}),
     ("Japanese Legends",  "plan", {"cs": "BRZY", "en": "SOON", "de": "BALD", "it": "PRESTO"}),
 ]
+
+
+# Uvod hlavni stranky = rozcestnik (zakladni info nad vyberem serie)
+INTRO = {
+    "cs": {"hero_meta": "2 SÉRIE <span>/</span> SERIES 02 V PŘEDPRODEJI",
+           "hero_p": "Sběratelské karty aut, která skutečně prošla garáží ReLegends. Každá karta nese příběh konkrétního auta, technická data a výkresy. Founders Series je vyprodaná, Series 02 je právě v předprodeji."},
+    "en": {"hero_meta": "2 SERIES <span>/</span> SERIES 02 IN PRESALE",
+           "hero_p": "Collectible cards of cars that really passed through the ReLegends garage. Each card carries the story of a specific car, its technical data and drawings. The Founders Series is sold out, Series 02 is in presale now."},
+    "de": {"hero_meta": "2 SERIEN <span>/</span> SERIES 02 IM VORVERKAUF",
+           "hero_p": "Sammelkarten von Autos, die wirklich durch die ReLegends-Garage gegangen sind. Jede Karte erzählt die Geschichte eines konkreten Autos, mit technischen Daten und Zeichnungen. Die Founders Series ist ausverkauft, Series 02 ist jetzt im Vorverkauf."},
+    "it": {"hero_meta": "2 SERIE <span>/</span> SERIES 02 IN PREVENDITA",
+           "hero_p": "Carte collezionabili di auto passate davvero dal garage ReLegends. Ogni carta racconta la storia di un'auto precisa, con dati tecnici e disegni. La Founders Series è esaurita, la Series 02 è ora in prevendita."},
+}
+
+
+# QR na Discord u Legacy 02
+LEG_QR = {
+    "cs": {"t": "Hlasuj na Discordu", "p": "Prvních 140 tam hlasuje o vzhledu a zpracování karty Legacy 02. Naskenuj QR a přidej se."},
+    "en": {"t": "Vote on Discord", "p": "The first 140 vote there on the look and finish of the Legacy 02 card. Scan the QR and join."},
+    "de": {"t": "Stimm auf Discord ab", "p": "Die ersten 140 stimmen dort über Look und Ausführung der Legacy-02-Karte ab. QR scannen und mitmachen."},
+    "it": {"t": "Vota su Discord", "p": "I primi 140 votano lì l'aspetto e la finitura della carta Legacy 02. Scansiona il QR e unisciti."},
+}
