@@ -3,6 +3,17 @@
 # Upravuj jen texty v uvozovkach; HTML znacky <em>, <b>, <br> nech byt.
 
 SHOP_TICKET = "https://shop.relegends.cz/p/ticket-series-02"
+
+# Kolik karet Legacy 02 jeste zbyva (stejne cislo jako na e-shopu). Pri zmene staci prepsat cislo.
+LEGACY_LEFT = 92
+LEGACY_TOTAL = 140
+LEG_BAR = {
+    "cs": "<b>Legacy 02</b> · zbývá <b>{n}</b> ze {t} karet",
+    "en": "<b>Legacy 02</b> · <b>{n}</b> of {t} cards left",
+    "de": "<b>Legacy 02</b> · noch <b>{n}</b> von {t} Karten",
+    "it": "<b>Legacy 02</b> · restano <b>{n}</b> carte su {t}",
+}
+LEG_BAR_BTN = {"cs": "Koupit Ticket", "en": "Buy a Ticket", "de": "Ticket kaufen", "it": "Acquista il Ticket"}
 DISCORD = "https://discord.gg/kRPCnanQs"
 INSTAGRAM = "https://www.instagram.com/relegendscollection/"
 

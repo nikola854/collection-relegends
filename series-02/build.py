@@ -7,7 +7,7 @@ import json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from texts import T, SR, INTRO, LEG_QR, CHAPTERS, SHOP_TICKET, DISCORD, INSTAGRAM  # noqa: E402
+from texts import T, SR, INTRO, LEG_QR, CHAPTERS, SHOP_TICKET, DISCORD, INSTAGRAM, LEGACY_LEFT, LEGACY_TOTAL, LEG_BAR, LEG_BAR_BTN  # noqa: E402
 
 SITE = sys.argv[1]
 BASE = "https://collection.relegends.cz"
@@ -189,6 +189,15 @@ PAGE_CSS += SERIES_CSS + """
 .rl-intro .meta{margin-top:18px!important}
 .rl-intro + .sr-band h2{font-size:clamp(26px,3vw,40px)!important;margin-top:14px!important}
 .rl-intro + .sr-band .sr-list{margin-top:22px!important}
+.leg-bar{background:#111;color:#fff;font-size:14px;line-height:1.3}
+.leg-bar .wrap{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;min-height:44px;padding-top:8px;padding-bottom:8px;text-align:center}
+.leg-bar .lb-t{letter-spacing:.04em}
+.leg-bar .lb-t b{font-weight:600}
+.leg-bar .lb-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:10px;vertical-align:1px;animation:lbp 1.8s ease-in-out infinite}
+@keyframes lbp{50%{opacity:.35}}
+.leg-bar a{color:#fff;font-size:11px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--red);padding-bottom:2px;white-space:nowrap}
+.leg-bar a:hover{color:var(--red)}
+@media (prefers-reduced-motion:reduce){.leg-bar .lb-dot{animation:none}}
 """
 open(os.path.join(SITE, "assets", "series-02.css"), "w", encoding="utf-8").write(PAGE_CSS)
 
@@ -415,7 +424,8 @@ for l in LANGS:
         D[x].update({"hero_status": tx["m_status"], "buy_long": tx["m_buy_long"], "buy_short": tx["m_buy_short"],
                      "lv_series_k": tx["m_series_k"], "lv_series": tx["m_series"],
                      "s2_nav": tx["m_s2_nav"], "s2_btn": tx["m_s2_btn"],
-                     "hero_p": INTRO[x]["hero_p"], "hero_meta": INTRO[x]["hero_meta"]})
+                     "hero_p": INTRO[x]["hero_p"], "hero_meta": INTRO[x]["hero_meta"],
+                     "leg_bar": LEG_BAR[x].format(n=LEGACY_LEFT, t=LEGACY_TOTAL), "leg_bar_btn": LEG_BAR_BTN[x] + " →"})
     s = s[:m.start(1)] + json.dumps(D, ensure_ascii=False) + s[m.end(1):]
     for k, v in (("hero_status", t["m_status"]), ("buy_long", t["m_buy_long"]), ("buy_short", t["m_buy_short"]),
                  ("lv_series_k", t["m_series_k"]), ("lv_series", t["m_series"])):
@@ -435,6 +445,13 @@ for l in LANGS:
     hb = one(r'<a class="btn" href="#garaz" data-i18n="hero_browse">.*?</a>', s, "hero_browse")
     s = s[:hb.start()] + '<a class="btn" href="%s" data-i18n="s2_btn">%s</a>\n        ' % (S2[l], t["m_s2_btn"]) + s[hb.start():]
     s = s.replace("</head>", '<link rel="stylesheet" href="/assets/series-02.css%s"></head>' % VER, 1)
+    # pruh nahore: kolik karet Legacy 02 jeste zbyva
+    if "<body>\n" not in s:
+        sys.exit("series-02: chybi <body>")
+    bar = ('<div class="leg-bar"><div class="wrap"><span class="lb-t"><span class="lb-dot" aria-hidden="true"></span>'
+           '<span data-i18n="leg_bar">%s</span></span><a href="%s" data-i18n="leg_bar_btn">%s →</a></div></div>\n'
+           % (LEG_BAR[l].format(n=LEGACY_LEFT, t=LEGACY_TOTAL), SHOP_TICKET, LEG_BAR_BTN[l]))
+    s = s.replace("<body>\n", "<body>\n" + bar, 1)
     hd = s.find("</header>")
     if hd < 0:
         sys.exit("series-02: chybi </header>")
