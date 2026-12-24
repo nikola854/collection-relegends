@@ -5,7 +5,7 @@
 SHOP_TICKET = "https://shop.relegends.cz/p/ticket-series-02"
 
 # Kolik karet Legacy 02 jeste zbyva (stejne cislo jako na e-shopu). Pri zmene staci prepsat cislo.
-LEGACY_LEFT = 92
+LEGACY_LEFT = 84
 LEGACY_TOTAL = 140
 LEG_BAR = {
     "cs": "<b>Legacy 02</b> · zbývá <b>{n}</b> ze {t} karet",
