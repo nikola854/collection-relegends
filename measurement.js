@@ -5,22 +5,29 @@ var RL_GA_ID = "G-C5VTK2V5W3";
   'use strict';
   if (window.__rlMeasurementV2) return;
   window.__rlMeasurementV2 = true;
-  var PIXEL = '3528855153953515', KEY = 'rl-consent-v2';
+  var PIXEL = '3528855153953515', KEY = 'rl-consent-v3', OLD_KEY = 'rl-consent-v2';
   var lang = (document.documentElement.lang || 'cs').slice(0, 2);
   var words = {
-    cs: ['Cookies a měření','Analytika (Google Analytics) nám pomáhá zlepšovat web. Marketingové měření (Meta Pixel) pomáhá vyhodnocovat reklamy. Obojí je volitelné a můžeš souhlas kdykoliv změnit.','Přijmout vše','Odmítnout vše','Nastavení','Uložit volby','Analytické měření','Marketingové měření','Více informací'],
-    en: ['Cookies and measurement','Analytics (Google Analytics) helps us improve this website. Marketing measurement (Meta Pixel) helps evaluate ads. Both are optional; you can change consent at any time.','Accept all','Reject all','Settings','Save choices','Analytics measurement','Marketing measurement','Learn more'],
-    de: ['Cookies und Messung','Analysen (Google Analytics) helfen uns, diese Website zu verbessern. Marketingmessung (Meta Pixel) hilft bei der Auswertung von Werbung. Beides ist optional; du kannst deine Einwilligung jederzeit ändern.','Alle akzeptieren','Alle ablehnen','Einstellungen','Auswahl speichern','Analytische Messung','Marketingmessung','Mehr erfahren'],
-    it: ['Cookie e misurazione','Le analisi (Google Analytics) ci aiutano a migliorare il sito. La misurazione di marketing (Meta Pixel) serve a valutare gli annunci. Entrambe sono facoltative; puoi cambiare il consenso in qualsiasi momento.','Accetta tutti','Rifiuta tutti','Impostazioni','Salva scelte','Misurazione analitica','Misurazione marketing','Maggiori informazioni']
+    cs: ['Cookies a měření','Analytika (Google Analytics) nám pomáhá zlepšovat web. Marketing (Meta Pixel a Google Ads) pomáhá vyhodnocovat a personalizovat reklamy; údaje se k tomu předávají společnostem Meta a Google. Obojí je volitelné a souhlas můžeš kdykoliv změnit.','Přijmout vše','Odmítnout vše','Nastavení','Uložit volby','Analytické měření','Marketing a personalizace reklam','Více informací','Jak Google používá údaje'],
+    en: ['Cookies and measurement','Analytics (Google Analytics) helps us improve this website. Marketing (Meta Pixel and Google Ads) helps evaluate and personalise ads; data is shared with Meta and Google for this purpose. Both are optional; you can change consent at any time.','Accept all','Reject all','Settings','Save choices','Analytics measurement','Marketing and ad personalisation','Learn more','How Google uses data'],
+    de: ['Cookies und Messung','Analysen (Google Analytics) helfen uns, diese Website zu verbessern. Marketing (Meta Pixel und Google Ads) hilft, Werbung auszuwerten und zu personalisieren; dafür werden Daten an Meta und Google übermittelt. Beides ist optional; du kannst deine Einwilligung jederzeit ändern.','Alle akzeptieren','Alle ablehnen','Einstellungen','Auswahl speichern','Analytische Messung','Marketing und personalisierte Werbung','Mehr erfahren','Wie Google Daten verwendet'],
+    it: ['Cookie e misurazione','Le analisi (Google Analytics) ci aiutano a migliorare il sito. Il marketing (Meta Pixel e Google Ads) serve a valutare e personalizzare gli annunci; a questo scopo i dati vengono condivisi con Meta e Google. Entrambe sono facoltative; puoi cambiare il consenso in qualsiasi momento.','Accetta tutti','Rifiuta tutti','Impostazioni','Salva scelte','Misurazione analitica','Marketing e annunci personalizzati','Maggiori informazioni','Come Google utilizza i dati']
   };
   var t = words[lang] || words.en, gaLoaded = false, metaLoaded = false, pageSent = false, box;
-  var consent = { analytics: false, marketing: false }, saved = false;
+  // googleAds: marketing consent given to the wording that names Google Ads (v3).
+  var consent = { analytics: false, marketing: false, googleAds: false }, saved = false;
   try {
     var previous = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (previous && previous.version === 2) {
+    var older = previous ? null : JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+    if (previous && previous.version === 3) {
       consent.analytics = previous.analytics === true;
-      consent.marketing = previous.marketing === true;
+      consent.marketing = consent.googleAds = previous.marketing === true;
       saved = true;
+    } else if (older && older.version === 2) {
+      // v2 marketing consent covered Meta only: keep it for Meta, ask again before Google Ads.
+      consent.analytics = older.analytics === true;
+      consent.marketing = older.marketing === true;
+      saved = !consent.marketing;
     } else {
       // Old analytics-only permission never grants permission to Meta.
       consent.analytics = localStorage.getItem('rl-consent') === 'granted';
@@ -30,16 +37,22 @@ var RL_GA_ID = "G-C5VTK2V5W3";
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
   gtag('consent', 'default', { analytics_storage:'denied', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied' });
 
+  function signalGoogle() {
+    var ads = consent.googleAds ? 'granted' : 'denied';
+    gtag('consent', 'update', { analytics_storage: consent.analytics ? 'granted' : 'denied', ad_storage:ads, ad_user_data:ads, ad_personalization:ads });
+    gtag('set', { allow_google_signals:consent.googleAds, allow_ad_personalization_signals:consent.googleAds });
+  }
   function loadGA() {
-    if (!consent.analytics || gaLoaded) return;
+    if (!consent.analytics) return;
+    if (gaLoaded) { signalGoogle(); return; }
     gaLoaded = true;
     window['ga-disable-' + RL_GA_ID] = false;
-    gtag('consent', 'update', { analytics_storage:'granted' });
+    signalGoogle();
     var s = document.createElement('script'); s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + RL_GA_ID;
     document.head.appendChild(s);
     gtag('js', new Date());
-    gtag('config', RL_GA_ID, { allow_google_signals:false, allow_ad_personalization_signals:false });
+    gtag('config', RL_GA_ID);
   }
   function loadMeta() {
     if (!consent.marketing || metaLoaded) return;
@@ -60,7 +73,7 @@ var RL_GA_ID = "G-C5VTK2V5W3";
   function clearCookies(analytics, marketing) {
     document.cookie.split(';').forEach(function (item) {
       var name = item.split('=')[0].trim();
-      if (!((analytics && /^_ga(?:_|$)|^_gid$|^_gat/.test(name)) || (marketing && /^_fb[pc]$/.test(name)))) return;
+      if (!((analytics && /^_ga(?:_|$)|^_gid$|^_gat/.test(name)) || (marketing && /^_fb[pc]$|^_gcl_|^_gac_/.test(name)))) return;
       ['', location.hostname, '.relegends.cz'].forEach(function (domain) {
         document.cookie = name + '=; Max-Age=0; path=/; SameSite=Lax; Secure' + (domain ? '; domain=' + domain : '');
       });
@@ -68,12 +81,12 @@ var RL_GA_ID = "G-C5VTK2V5W3";
   }
   function choose(a, m) {
     var revokeGA = consent.analytics && !a, revokeMeta = consent.marketing && !m;
-    consent = { analytics:!!a, marketing:!!m }; saved = true;
-    try { localStorage.setItem(KEY, JSON.stringify({ version:2, analytics:!!a, marketing:!!m })); localStorage.removeItem('rl-consent'); } catch (_) {}
+    consent = { analytics:!!a, marketing:!!m, googleAds:!!m }; saved = true;
+    try { localStorage.setItem(KEY, JSON.stringify({ version:3, analytics:!!a, marketing:!!m })); localStorage.removeItem(OLD_KEY); localStorage.removeItem('rl-consent'); } catch (_) {}
     if (box) box.hidden = true;
     if (revokeGA && gaLoaded) {
       window['ga-disable-' + RL_GA_ID] = true;
-      gtag('consent', 'update', { analytics_storage:'denied' });
+      signalGoogle();
     }
     if (revokeMeta && metaLoaded && window.fbq) fbq('consent', 'revoke');
     clearCookies(revokeGA, revokeMeta);
@@ -118,7 +131,7 @@ var RL_GA_ID = "G-C5VTK2V5W3";
       document.head.appendChild(css);
       box = document.createElement('section'); box.className = 'rl-cc';
       box.setAttribute('role','dialog'); box.setAttribute('aria-label',t[0]);
-      box.innerHTML = '<b>' + t[0] + '</b><p>' + t[1] + ' <a href="https://relegends.cz/ochrana-osobnich-udaju/" target="_blank" rel="noopener">' + t[8] + '</a></p><div class="rl-choices" hidden><label><input type="checkbox" name="rl-analytics">' + t[6] + '</label><label><input type="checkbox" name="rl-marketing">' + t[7] + '</label></div><div class="rl-cc-b"><button type="button" class="no">' + t[3] + '</button><button type="button" class="ok">' + t[2] + '</button><button type="button" class="settings">' + t[4] + '</button><button type="button" class="save" hidden>' + t[5] + '</button></div>';
+      box.innerHTML = '<b>' + t[0] + '</b><p>' + t[1] + ' <a href="https://relegends.cz/ochrana-osobnich-udaju/" target="_blank" rel="noopener">' + t[8] + '</a> · <a href="https://business.safety.google/privacy/" target="_blank" rel="noopener">' + t[9] + '</a></p><div class="rl-choices" hidden><label><input type="checkbox" name="rl-analytics">' + t[6] + '</label><label><input type="checkbox" name="rl-marketing">' + t[7] + '</label></div><div class="rl-cc-b"><button type="button" class="no">' + t[3] + '</button><button type="button" class="ok">' + t[2] + '</button><button type="button" class="settings">' + t[4] + '</button><button type="button" class="save" hidden>' + t[5] + '</button></div>';
       box.querySelector('.no').onclick = function () { choose(false,false); };
       box.querySelector('.ok').onclick = function () { choose(true,true); };
       box.querySelector('.settings').onclick = function () { show(true); };
