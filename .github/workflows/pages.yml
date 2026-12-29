@@ -32,6 +32,146 @@ jobs:
           done
           echo collection.relegends.cz > site/CNAME
           touch site/.nojekyll
+          # spanelska verze /es/ (z anglicke, prepinac ES, hreflang, sitemap)
+          cat > /tmp/es.py <<'PY'
+          ES = {
+          "nav_story": "HISTORIA", "nav_mystery": "MYSTERY", "nav_meet": "QUEDADA", "nav_cars": "COCHES REALES",
+          "buy_long": "COMPRAR MYSTERY PACK", "buy_short": "COMPRAR",
+          "p_story": "La historia de ReLegends", "p_meet": "Quedada", "p_cars": "Los coches reales", "p_lang": "IDIOMA",
+          "hero_meta": "MYSTERY PACK <span>/</span> 4 CARTAS <span>/</span> 249 CZK",
+          "hero_p": "Coches con los que cumplimos nuestros propios sueños. Coches con los que cumplimos los sueños de nuestros clientes. Coches que pasaron de verdad por el garaje de ReLegends. Ahora puedes empezar a coleccionarlos.",
+          "hero_browse": "RECORRE EL GARAJE ↓", "ticker_cars": "22 COCHES",
+          "st_h2": "Los coches de los pósteres, <em>de vuelta a la carretera.</em>",
+          "st_p1": "ReLegends gestiona las colecciones de coches de sus clientes y compra y vende vehículos. Los coches que de niños teníamos en pósteres, veíamos en la tele o coleccionábamos a escala, los devolvemos a la carretera.",
+          "st_p2": "El Dodge Viper de la serie Viper. El Nissan Skyline apodado Godzilla. Los BMW M y Audi RS que reconocíamos por su sonido antes incluso de verlos.",
+          "st_p3": "Para mucha gente nunca fueron solo coches. Fueron sueños que marcaron a generaciones enteras de aficionados al motor.",
+          "st_skoda_k": "DONDE TODO EMPEZÓ",
+          "st_skoda": "Todo empezó con un Škoda 120 L. Por eso las cartas cuentan también cómo creció ReLegends.",
+          "fs_h2": "Cada carta empieza con <em>un coche real.</em>",
+          "fs_p": "En las cartas no hay modelos genéricos, sino coches concretos que pasaron por el garaje de ReLegends. Por eso un superdeportivo puede estar junto a un coche que recuerdas de tu infancia.",
+          "tier_grid": "GRID / LA BASE DE TU GARAJE", "tier_pod": "PODIUM / EDICIÓN NUMERADA 1/100",
+          "car_link": "LA HISTORIA DEL COCHE ↗", "slide_hint": "ARRASTRA O DESPLAZA LAS CARTAS ↔", "card_hint": "HAZ CLIC EN LA CARTA PARA GIRARLA ↻",
+          "card_h2": "El coche, delante. <em>Su historia, detrás.</em>",
+          "card_p1": "En el anverso hay un coche concreto de ReLegends. Gira la carta del Škoda 120 L y verás el reverso con su historia, dibujos técnicos y datos.",
+          "card_p2": "Una carta. Dos caras que vale la pena descubrir.", "card_btn": "CONOCE LOS COCHES REALES ↗",
+          "my_h2": "Tu próxima leyenda <em>te espera dentro.</em>",
+          "my_p": "Las cartas nuevas solo se venden en Mystery Packs. Cada uno esconde 4 cartas distintas, sin repetidas. Hasta que lo abras, no sabrás qué coches añades a tu garaje.",
+          "st_cards": "CARTAS", "st_dup": "REPETIDAS", "st_pod": "PROBABILIDAD PODIUM",
+          "my_price": "249 CZK<small>/ MYSTERY PACK</small>",
+          "my_side": "No vendemos cartas GRID ni PODIUM sueltas. Las repetidas las cambias con otros coleccionistas.",
+          "c1_h": "Construye tu propio garaje.", "c1_p": "Abre Mystery Packs, busca las cartas más raras, cambia las repetidas y completa la Founders Series.",
+          "c2_h": "Nos vemos en el garaje.", "c2_p": "Reúne las 18 cartas GRID y participa en los juegos con premios en el garaje, entre los coches reales.",
+          "c3_h": "No tienes que elegir.", "c3_p": "Colecciona, cambia y, si te apetece, trae tus cartas a los juegos de la quedada.",
+          "lv_h2": "Dos niveles. <em>Un garaje.</em>",
+          "lv_grid_p": "Dieciocho coches, historias y plazas distintas en tu garaje.",
+          "lv_pod_lbl": "PODIUM / EDICIONES NUMERADAS",
+          "lv_pod_p": "Cuatro cartas seleccionadas, cada una en solo 100 ejemplares numerados uno a uno, con un acabado más premium.",
+          "lv_note": "RARITY ≠ GAME ADVANTAGE. Las cartas PODIUM no tienen ventaja sobre las GRID en juegos ni competiciones.",
+          "lv_series_k": "SIN REIMPRESIÓN",
+          "lv_series": "La Founders Series es la primera serie y no se reimprimirá. La Serie 02 traerá más coches de ReLegends, un diseño nuevo y un acabado nuevo.",
+          "mt_h2": "Reúne las 18 GRID. <em>Nos vemos en el garaje.</em>",
+          "mt_p1": "En enero nos vemos en el garaje de ReLegends. La entrada es gratuita para quien traiga las 18 cartas GRID. Las cartas PODIUM no son necesarias. Anunciaremos la fecha exacta en Instagram.",
+          "mt_p2": "Las cartas son ante todo de colección. Pero en la quedada también cobran vida en un juego: los jugadores enfrentan sus coches comparando aceleración, peso y otros datos del reverso de la carta. Hay dos comodines: el Škoda 120 L, con el que empezó todo, y el Fabia verde pistacho.",
+          "prize_more": "Y MÁS PREMIOS", "slots_foot": "GRID COMPLETO",
+          "pk1_h": "Juegos con premios", "pk1_p": "Juegos de cartas con premios que también son de colección.",
+          "pk2_h": "Coches reales", "pk2_p": "Juegas entre los coches que conoces de las cartas.",
+          "pk3_h": "Coleccionistas", "pk3_p": "Gente con tu misma pasión. El momento perfecto para cambiar repetidas.",
+          "pk4_h": "Buena compañía", "pk4_p": "Una tarde con gente a la que le gusta lo mismo que a ti.",
+          "pk5_h": "Buena comida", "pk5_p": "No hay quedada sin buena comida.",
+          "co_h2": "¿Te falta una? <em>A alguien quizá le sobra.</em>",
+          "co_p": "Toda la reLEGENDS COLLECTION está en Colectio. Marca las cartas que tienes y cámbialas, cómpralas o véndelas con otros coleccionistas.",
+          "co1_h": "Gestiona tu colección", "co1_p": "Mira qué coches te faltan todavía en el garaje.",
+          "co2_h": "Cambia", "co2_p": "Cambia tus repetidas por las cartas que buscas.",
+          "co3_h": "Compra", "co3_p": "Consigue el coche que completa tu colección.",
+          "co4_h": "Vende", "co4_p": "Ofrece tus cartas a otros coleccionistas.",
+          "co_btn": "ABRIR LA COLECCIÓN ↗",
+          "exp_h": "Una carta. Una experiencia real.",
+          "exp_p": "Solo existe una. Su dueño pasa una mañana con el mismo Nissan Skyline GT-R que aparece en la carta, y da una vuelta en él.",
+          "exp_found": "La carta ya tiene dueño. Uno de nuestros primeros coleccionistas la sacó de un Mystery Pack en Prague Car.",
+          "ig_h2": "Enseña tu garaje. <em>Hagamos crecer la colección juntos.</em>",
+          "ig_p": "Síguenos en Instagram para ver novedades, fechas de quedadas y todo lo que preparamos. Etiquétanos en tus cartas, aperturas de Mystery Packs e intercambios.",
+          "ig_btn": "SEGUIR EN INSTAGRAM ↗",
+          "fin_p": "22 coches. 4 cartas en cada Mystery Pack. Una primera serie. ¿Qué coche será el primero de tu garaje?",
+          "ft_tag": "COLECCIONAR ES SOLO EL PRINCIPIO.",
+          "ft_op": "Gestionado por ReLegends. Contacto y datos de la empresa en relegends.cz.",
+          "ft_terms": "CONDICIONES GENERALES ↗",
+          "nav_partners": "PARTNERS", "p_partners": "Partners",
+          "pa_h2": "Quién rueda <em>con nosotros.</em>",
+          "pa_p": "Los partners que ayudan a crecer a reLEGENDS COLLECTION. Haz clic en un logo para visitarlos.",
+          "hero_status": "<b>La primera serie ya está a la venta.</b> <span>Estamos preparando la Serie 02.</span>",
+          "ph1": "El Nissan Skyline GT-R R34 de la carta P01, en directo en el Prague Car Festival.",
+          "ph2": "De la carta al volante: un coleccionista con su carta en el Skyline.",
+          "ph3": "Cartas de la Founders Series en el stand de ReLegends.",
+          "ph4": "Mystery Packs y el Skyline, que forma parte de la primera serie.",
+          "ph_hint": "HAZ CLIC O DESLIZA LA FOTO →",
+          "hero_eb": "<span class=\"re\">re</span>LEGENDS COLLECTION / <span style=\"white-space:nowrap\">CARTAS COLECCIONABLES DE COCHES</span>",
+          "h1_kw": "Cartas coleccionables de coches de reLEGENDS COLLECTION. ",
+          "hero_alt": "Nissan Skyline GT-R saliendo de la carta coleccionable PODIUM P01",
+          "alt_card": "Carta coleccionable", "alt_back": "Reverso de la carta G04 Škoda 120 L",
+          "ft_privacy": "POLÍTICA DE PRIVACIDAD ↗", "ft_cookies": "AJUSTES DE COOKIES",
+          }
+          TITLE = "Cartas coleccionables de coches | reLEGENDS COLLECTION – Founders Series"
+          DESC = "Cartas coleccionables de coches reales del garaje de ReLegends. 22 coches, Mystery Packs de 4 cartas sin repetidas por 249 CZK y ediciones PODIUM numeradas 1/100."
+          import json, re, sys, os
+          site = sys.argv[1]
+          B = "https://collection.relegends.cz"
+          LANGS = ["cs", "en", "de", "it", "es"]
+          URL = {"cs": B + "/", "en": B + "/en/", "de": B + "/de/", "it": B + "/it/", "es": B + "/es/"}
+          def must(s, a, b, n=1):
+              if s.count(a) != n: sys.exit("anchor %r found %d times, expected %d" % (a[:60], s.count(a), n))
+              return s.replace(a, b)
+          def common(s):
+              i = s.index("const D = ") + len("const D = ")
+              D, end = json.JSONDecoder().raw_decode(s[i:])
+              if "es" not in D:
+                  D["es"] = ES
+                  s = s[:i] + json.dumps(D, ensure_ascii=False) + s[i + end:]
+              s = must(s, '"it": "/it/"}', '"it": "/it/", "es": "/es/"}')
+              s = must(s, '>IT</button>', '>IT</button><button type="button" data-lang="es" aria-pressed="false">ES</button>', 2)
+              s = must(s, '<link rel="alternate" hreflang="it" href="' + URL["it"] + '">', '<link rel="alternate" hreflang="it" href="' + URL["it"] + '">\n<link rel="alternate" hreflang="es" href="' + URL["es"] + '">')
+              return s
+          for p in ("index.html", "en/index.html", "de/index.html", "it/index.html"):
+              path = os.path.join(site, p); s = common(open(path, encoding="utf-8").read())
+              s = must(s, '<meta property="og:locale:alternate" content="it_IT">', '<meta property="og:locale:alternate" content="it_IT">\n<meta property="og:locale:alternate" content="es_ES">') if 'content="it_IT">' in s and '"og:locale" content="it_IT"' not in s else s.replace('<meta property="og:locale" content="it_IT">', '<meta property="og:locale" content="it_IT">\n<meta property="og:locale:alternate" content="es_ES">', 1)
+              open(path, "w", encoding="utf-8").write(s)
+          # spanish page from the english one
+          s = open(os.path.join(site, "en/index.html"), encoding="utf-8").read()
+          i = s.index("const D = ") + len("const D = ")
+          D, end = json.JSONDecoder().raw_decode(s[i:])
+          EN = D["en"]
+          head, rest = s[:i], s[i:]
+          body_start = head.index("<body")
+          h, b = head[:body_start], head[body_start:]
+          EN_TITLE = "Collectible Car Cards | reLEGENDS COLLECTION – Founders Series"
+          EN_DESC = "Collectible cards of real cars from the ReLegends garage. 22 cars, Mystery Packs with 4 cards and no duplicates for 249 CZK, numbered PODIUM editions 1/100."
+          h = must(h, '<html lang="en">', '<html lang="es">')
+          h = must(h, EN_TITLE, TITLE, 2)
+          h = must(h, EN_DESC, DESC, 3)
+          h = must(h, '<link rel="canonical" href="' + URL["en"] + '">', '<link rel="canonical" href="' + URL["es"] + '">')
+          h = must(h, '<meta property="og:url" content="' + URL["en"] + '">', '<meta property="og:url" content="' + URL["es"] + '">')
+          h = must(h, '<meta property="og:locale" content="en_GB">', '<meta property="og:locale" content="es_ES">\n<meta property="og:locale:alternate" content="en_GB">')
+          h = must(h, '<meta property="og:locale:alternate" content="es_ES">\n', '')
+          h = must(h, '"inLanguage": "en"', '"inLanguage": "es"')
+          b = must(b, 'data-lang="en" aria-pressed="true"', 'data-lang="en" aria-pressed="false"', 2)
+          b = must(b, 'data-lang="es" aria-pressed="false"', 'data-lang="es" aria-pressed="true"', 2)
+          b = must(b, 'alt="' + EN["hero_alt"] + '"', 'alt="' + ES["hero_alt"] + '"')
+          out, pos, n = [], 0, 0
+          for m in re.finditer(r'<[a-zA-Z0-9]+[^>]*\sdata-i18n="([a-z_0-9]+)"[^>]*>', b):
+              k = m.group(1); st = m.end()
+              if not b.startswith(EN[k], st): sys.exit("unexpected content for " + k)
+              out.append(b[pos:st]); out.append(ES[k]); pos = st + len(EN[k]); n += 1
+          out.append(b[pos:]); b = "".join(out)
+          print("es: translated", n, "elements")
+          os.makedirs(os.path.join(site, "es"), exist_ok=True)
+          open(os.path.join(site, "es/index.html"), "w", encoding="utf-8").write(h + b + rest)
+          # sitemap
+          alts = "".join('    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>\n' % (l, URL[l]) for l in LANGS) + '    <xhtml:link rel="alternate" hreflang="x-default" href="%s"/>\n' % URL["cs"]
+          sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+          for l in LANGS:
+              sm += "  <url>\n    <loc>%s</loc>\n    <changefreq>weekly</changefreq>\n    <priority>%s</priority>\n%s  </url>\n" % (URL[l], "1.0" if l == "cs" else "0.8", alts)
+          open(os.path.join(site, "sitemap.xml"), "w", encoding="utf-8").write(sm + "</urlset>\n")
+          PY
+          python3 /tmp/es.py site
           printf '<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><title>reLEGENDS COLLECTION</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/"></head><body><a href="/">reLEGENDS COLLECTION</a></body></html>' > site/404.html
           # obrazky karet ze slozky karty/ (G01..G18, G04-back; webp, jpg nebo png)
           if [ -d karty ]; then
@@ -55,8 +195,9 @@ jobs:
           .wrap{max-width:1760px;padding-left:max(clamp(16px,4vw,80px),env(safe-area-inset-left,0px));padding-right:max(clamp(16px,4vw,80px),env(safe-area-inset-right,0px))}
           @media (min-width:1200px){.nav-bar{grid-template-columns:auto 1fr auto!important;gap:clamp(14px,1.4vw,32px)}.nav-links{display:flex!important;justify-content:center;gap:clamp(12px,1.4vw,36px)}.menu-btn{display:none!important}.nav-panel{display:none!important}}
           @media (min-width:1200px) and (max-width:1499px){.logo small{display:none}.nav-links{font-size:10px;letter-spacing:.12em}nav .btn{padding:0 14px}}
+          @media (min-width:1200px) and (max-width:1499px){.nav-links{gap:clamp(10px,1vw,20px)!important;letter-spacing:.08em!important}.nav-bar .lang button{padding-inline:6px!important;min-width:0!important}}
           CSS
-          for h in site/index.html site/en/index.html site/de/index.html site/it/index.html; do
+          for h in site/index.html site/en/index.html site/de/index.html site/it/index.html site/es/index.html; do
             sed -i 's#</head>#<link rel="stylesheet" href="/assets/layout.css"></head>#' "$h"
             grep -q 'assets/layout.css' "$h"
           done
@@ -101,7 +242,7 @@ jobs:
             list.forEach(function (s) { io.observe(s); });
           })();
           JS
-          for h in site/index.html site/en/index.html site/de/index.html site/it/index.html; do
+          for h in site/index.html site/en/index.html site/de/index.html site/it/index.html site/es/index.html; do
             sed -i 's#</head>#<link rel="stylesheet" href="/assets/trail.css"></head>#; s#</body>#<script src="/assets/trail.js" defer></script></body>#' "$h"
             grep -q 'assets/trail.js' "$h"
           done
@@ -130,7 +271,7 @@ jobs:
           #pribeh{background-image:url("/assets/divider-l.webp"),url("/assets/divider.webp");background-position:center top,center bottom}
           @media (max-width:820px){#pribeh,#garaz,#garaz+.band,#mystery,#urovne,#setkani,#komunita,#instagram{background-size:180% 34px}}
           CSS
-          for h in site/index.html site/en/index.html site/de/index.html site/it/index.html; do
+          for h in site/index.html site/en/index.html site/de/index.html site/it/index.html site/es/index.html; do
             sed -i 's#</head>#<link rel="stylesheet" href="/assets/divider.css"></head>#' "$h"
             grep -q 'assets/divider.css' "$h"
           done
@@ -142,7 +283,7 @@ jobs:
           .finale-band .finale .finale-tag{font-family:var(--mono);font-size:12px;letter-spacing:.32em;color:var(--muted);margin-top:-14px}
           .finale-band .finale .finale-tag b{color:var(--red);font-weight:400;padding-inline:.5em}
           CSS
-          for h in site/index.html site/en/index.html site/de/index.html site/it/index.html; do
+          for h in site/index.html site/en/index.html site/de/index.html site/it/index.html site/es/index.html; do
             sed -i -e 's#<h2>Every car has a <em class="red">card.</em></h2>#<h2>Collect what you love. <em class="red">Meet at the garage.</em></h2><div class="finale-tag">COLLECT<b>|</b>TRADE<b>|</b>PLAY</div>#' -e 's#</head>#<link rel="stylesheet" href="/assets/final.css"></head>#' "$h"
             grep -q 'finale-tag' "$h"
           done
@@ -224,7 +365,7 @@ jobs:
             requestAnimationFrame(loop);
           })();
           JS
-          for h in site/index.html site/en/index.html site/de/index.html site/it/index.html; do
+          for h in site/index.html site/en/index.html site/de/index.html site/it/index.html site/es/index.html; do
             sed -i 's#</head>#<link rel="stylesheet" href="/assets/fix.css"></head>#; s#</body>#<script src="/assets/partners.js" defer></script></body>#' "$h"
             grep -q 'assets/partners.js' "$h"
           done
@@ -264,14 +405,14 @@ jobs:
           print("product offers updated in", n, "blocks")
           if n < len(sys.argv) - 1: sys.exit(1)
           PY
-          python3 /tmp/ld.py site/index.html site/en/index.html site/de/index.html site/it/index.html
+          python3 /tmp/ld.py site/index.html site/en/index.html site/de/index.html site/it/index.html site/es/index.html
           # upravy textu
-          for h in site/index.html site/en/index.html site/de/index.html site/it/index.html; do
+          for h in site/index.html site/en/index.html site/de/index.html site/it/index.html site/es/index.html; do
             sed -i -e "s|Mystery Packy a Skyline, ze kterého je karta.|Mystery Packy a Skyline, který je součástí první série.|" -e "s|Mystery Packs and the Skyline the card was made from.|Mystery Packs and the Skyline, part of the first series.|" -e "s|Mystery Packs und der Skyline, aus dem die Karte entstand.|Mystery Packs und der Skyline, Teil der ersten Serie.|" -e "s|I Mystery Pack e la Skyline da cui è nata la carta.|I Mystery Pack e la Skyline, parte della prima serie.|" "$h"
             grep -q "součástí první série" "$h"
           done
           # sipka jako text, ne emoji (iPhone)
-          sed -i "s/↗/↗︎/g" site/index.html site/en/index.html site/de/index.html site/it/index.html
+          sed -i "s/↗/↗︎/g" site/index.html site/en/index.html site/de/index.html site/it/index.html site/es/index.html
           # Discord: blok s tlacitkem a QR kodem pod Instagramem + odkaz v zapati
           python3 -m pip install -q --break-system-packages segno 2>/dev/null || python3 -m pip install -q segno
           cat > /tmp/discord.py <<'PY'
@@ -283,6 +424,7 @@ jobs:
            "cs": ("Přidej se na náš Discord.", "Výměny karet, novinky z garáže a domluva na setkání sběratelů. Naskenuj QR kód nebo klikni na tlačítko.", "PŘIDAT SE NA DISCORD ↗︎", "NASKENUJ MOBILEM"),
            "en": ("Join our Discord.", "Card trades, news from the garage and collector meet-up plans. Scan the QR code or tap the button.", "JOIN OUR DISCORD ↗︎", "SCAN WITH YOUR PHONE"),
            "de": ("Komm auf unseren Discord.", "Kartentausch, News aus der Garage und Planung der Sammlertreffen. Scanne den QR-Code oder tippe auf den Button.", "DISCORD BEITRETEN ↗︎", "MIT DEM HANDY SCANNEN"),
+           "es": ("Únete a nuestro Discord.", "Intercambio de cartas, novedades del garaje y organización de quedadas de coleccionistas. Escanea el código QR o pulsa el botón.", "ÚNETE A NUESTRO DISCORD ↗︎", "ESCANEA CON EL MÓVIL"),
            "it": ("Unisciti al nostro Discord.", "Scambi di carte, novità dal garage e organizzazione dei raduni. Scansiona il QR code o tocca il pulsante.", "ENTRA NEL DISCORD ↗︎", "SCANSIONA CON IL TELEFONO"),
           }
           os.makedirs(site + "/img", exist_ok=True)
@@ -296,7 +438,7 @@ jobs:
           ".discord .qr img{width:clamp(132px,13vw,168px);height:auto;background:#fff;padding:8px;border:1px solid var(--line)}"
           "@media (max-width:640px){.discord{grid-template-columns:1fr}.discord .qr{display:none}}")
           n = 0
-          for lang in ("cs", "en", "de", "it"):
+          for lang in ("cs", "en", "de", "it", "es"):
               path = site + ("/index.html" if lang == "cs" else "/%s/index.html" % lang)
               s = open(path, encoding="utf-8").read()
               h, p, b, q = T[lang]
@@ -337,10 +479,10 @@ jobs:
               open(path, "w", encoding="utf-8").write(s)
           print("Card Monarch added")
           PY
-          python3 /tmp/monarch.py site/index.html site/en/index.html site/de/index.html site/it/index.html
+          python3 /tmp/monarch.py site/index.html site/en/index.html site/de/index.html site/it/index.html site/es/index.html
           echo 'div.partner:not(.placeholder){cursor:inherit}' >> site/assets/fix.css
           # verze souboru proti starym kopiim v prohlizeci
-          sed -i "s#/assets/\(layout\|trail\|divider\|final\|fix\|partners\|discord\)\.\(css\|js\)\"#/assets/\1.\2?v=${GITHUB_SHA::8}\"#g" site/index.html site/en/index.html site/de/index.html site/it/index.html
+          sed -i "s#/assets/\(layout\|trail\|divider\|final\|fix\|partners\|discord\)\.\(css\|js\)\"#/assets/\1.\2?v=${GITHUB_SHA::8}\"#g" site/index.html site/en/index.html site/de/index.html site/it/index.html site/es/index.html
           # Series 02: samostatna one-page (/series-02/ ve 4 jazycich) + Founders Series vyprodana na hlavni strance
           python3 series-02/build.py site
           find site -type f | sort
