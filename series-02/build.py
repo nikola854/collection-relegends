@@ -8,14 +8,15 @@ import json, os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from texts import T, SR, INTRO, LEG_QR, CHAPTERS, SHOP_TICKET, DISCORD, INSTAGRAM, LEGACY_LEFT, LEGACY_TOTAL, LEG_BAR, LEG_BAR_BTN  # noqa: E402
+import texts_es  # noqa: E402,F401  (spanelske texty)
 
 SITE = sys.argv[1]
 BASE = "https://collection.relegends.cz"
-LANGS = ["cs", "en", "de", "it"]
+LANGS = ["cs", "en", "de", "it", "es"]
 MAIN = {l: ("/" if l == "cs" else "/%s/" % l) for l in LANGS}
 S2 = {l: MAIN[l] + "series-02/" for l in LANGS}
 VER = "?v=" + os.environ.get("GITHUB_SHA", "dev")[:8]
-LOCALE = {"cs": "cs_CZ", "en": "en_GB", "de": "de_DE", "it": "it_IT"}
+LOCALE = {"cs": "cs_CZ", "en": "en_GB", "de": "de_DE", "it": "it_IT", "es": "es_ES"}
 
 
 def main_path(l):
