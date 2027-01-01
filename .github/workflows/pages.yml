@@ -485,6 +485,9 @@ jobs:
           sed -i "s#/assets/\(layout\|trail\|divider\|final\|fix\|partners\|discord\)\.\(css\|js\)\"#/assets/\1.\2?v=${GITHUB_SHA::8}\"#g" site/index.html site/en/index.html site/de/index.html site/it/index.html site/es/index.html
           # Series 02: samostatna one-page (/series-02/ ve 4 jazycich) + Founders Series vyprodana na hlavni strance
           python3 series-02/build.py site
+          # Redesign: uvod jako rozcestnik, Founders Series, zebricek urovni a checklist Series 02 (texty v redesign/strings.py)
+          python3 redesign/redesign.py site
+          find site -name index.html -exec sed -i "s#/assets/redesign[.]\(css\|js\)\"#/assets/redesign.\1?v=${GITHUB_SHA::8}\"#g" {} +
           find site -type f | sort
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
