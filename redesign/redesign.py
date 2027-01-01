@@ -39,7 +39,28 @@ def section(s, start):
 def url(l, sub): return PREFIX[l] + sub
 def fpath(l, sub): return os.path.join(site, (PREFIX[l] + sub).lstrip("/"), "index.html")
 def read(p): return open(p, encoding="utf-8").read()
+def localize_en_shop(s):
+    # EN storefront: fixed EUR presale prices, not a conversion of historic Series 01 sales.
+    replacements = {
+        "CZK 2,988": "€120",
+        "CZK 999": "€40",
+        "999 CZK": "€40",
+        "Prices include VAT. The presale runs through our Czech e-shop.":
+            "Prices include VAT. EU delivery outside Czechia and Slovakia costs €10 per order.",
+        "https://shop.relegends.cz/p/ticket-series-02":
+            "https://shop.relegends.cz/en/p/ticket-series-02",
+        'href="https://shop.relegends.cz/"': 'href="https://shop.relegends.cz/en/"',
+        "https://shop.relegends.cz/obchodni-podminky":
+            "https://shop.relegends.cz/en/terms-and-conditions",
+    }
+    for old, new in replacements.items():
+        s = s.replace(old, new)
+    return s
+
+
 def write(p, s):
+    if os.path.relpath(p, site).split(os.sep)[0] == "en":
+        s = localize_en_shop(s)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(s)
 
