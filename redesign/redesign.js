@@ -110,3 +110,30 @@
   if (narrow.addEventListener) narrow.addEventListener('change', drawList);
   drawTabs(); drawList(); drawPuzzle(); drawChamp();
 })();
+
+/* Predstaveni vzacnosti Series 02 */
+(function () {
+  var rs = document.getElementById('rs');
+  if (!rs) return;
+  rs.classList.add('js');
+  var tabs = [].slice.call(rs.querySelectorAll('[role="tab"]'));
+  var panels = [].slice.call(rs.querySelectorAll('.rs-panel'));
+  var cur = 0;
+  function show(i, focus) {
+    cur = (i + tabs.length) % tabs.length;
+    tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === cur); t.tabIndex = k === cur ? 0 : -1; });
+    panels.forEach(function (p, k) { p.classList.toggle('on', k === cur); });
+    if (focus) tabs[cur].focus();
+    tabs[cur].scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  tabs.forEach(function (t, k) {
+    t.addEventListener('click', function () { show(k); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1, true); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1, true); }
+    });
+  });
+  [].forEach.call(rs.querySelectorAll('[data-rs]'), function (b) {
+    b.addEventListener('click', function () { show(cur + (+b.dataset.rs)); });
+  });
+})();

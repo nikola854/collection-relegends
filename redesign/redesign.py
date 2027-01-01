@@ -11,10 +11,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "series-02"))
 from strings import S, LANGS, PREFIX  # noqa: E402
+from strings2 import H, ZONE  # noqa: E402
 import texts  # noqa: E402
 import texts_es  # noqa: E402,F401
 
 site = sys.argv[1]
+for _l in LANGS:
+    S[_l] = dict(S[_l], **H[_l])
 B = "https://collection.relegends.cz"
 LEFT, TOTAL, SHOP = texts.LEGACY_LEFT, texts.LEGACY_TOTAL, texts.SHOP_TICKET
 
@@ -86,6 +89,45 @@ def gauge(t):
             '<circle cx="100" cy="100" r="6" class="g-hub"/><text x="14" y="122" class="g-lbl">0</text><text x="186" y="122" class="g-lbl">%d</text></svg>'
             '<div class="g-read"><b>%d</b><span>%s</span></div></div>') % (
             t["g_aria"].format(n=LEFT, t=TOTAL), ticks, ang, TOTAL, LEFT, t["g_of"].format(t=TOTAL))
+
+KINDS = ["base", "silver", "gold", "world", "pole", "podium", "champ"]
+NUMS = {"pole": "x/10", "podium": "x/3", "champ": "1/1"}
+AB = "/img/s02-abarth.webp"
+
+def mini(k):
+    return '<div class="lv-card lv-%s"><img src="%s" alt="" loading="lazy">%s%s</div>' % (
+        k, AB, '<span class="lv-num">%s</span>' % NUMS[k] if k in NUMS else "", '<span class="lv-grid"></span>' if k == "world" else "")
+
+def how(l, rarity_link=True):
+    t = S[l]
+    steps = "".join('<li><b>%02d</b><h3>%s</h3><p>%s</p></li>' % (i + 1, a, b) for i, (a, b) in enumerate(t["how_steps"]))
+    leg = ('<div class="hw-leg"><span class="hw-tag">%s</span><h3>Legacy 02</h3><p>%s</p><ul>%s</ul></div>') % (
+        t["how_tag"], t["how_leg_p"], "".join("<li>%s</li>" % x for x in t["how_leg_li"]))
+    chips = "".join('<li class="hw-z%d">%s<b>%s</b><small>%s</small></li>' % (ZONE[i], mini(k), t["rs"][i][0], t["chip"][i]) for i, k in enumerate(KINDS))
+    btn = '<a class="btn" href="%s">%s →</a>' % (url(l, "/series-02/") + "#urovne", t["how_btn"]) if rarity_link else ""
+    return ('<section class="band" id="jak"><div class="wrap"><div class="eyebrow">%s</div><h2 style="margin-top:24px">%s</h2>'
+            '<div class="hw-grid"><ol class="hw-steps">%s</ol>%s</div>'
+            '<div class="hw-rs"><div class="hw-rs-h"><span>%s</span>%s</div><ol id="hwChips" class="hw-chips">%s</ol></div></div></section>') % (
+            t["how_eb"], t["how_h2"], steps, leg, t["how_rs"], btn, chips)
+
+def showcase(l):
+    t = S[l]
+    tabs, panels = [], []
+    for i, k in enumerate(KINDS):
+        name, cnt, txt = t["rs"][i]
+        tabs.append('<button type="button" role="tab" id="rsT%d" aria-controls="rsP%d" aria-selected="%s" tabindex="%d">%s<span>%s</span></button>' % (
+            i, i, "true" if i == 0 else "false", 0 if i == 0 else -1, mini(k), name))
+        zones = "".join('<span class="%s">%s</span>' % ("on" if z == ZONE[i] else "", zn) for z, zn in enumerate(t["rs_zones"]))
+        live = '<span class="lv-live">%s</span>' % t["rs_live"] if k in ("podium", "champ") else ""
+        panels.append('<div class="rs-panel%s" role="tabpanel" id="rsP%d" aria-labelledby="rsT%d">%s<div class="rs-info">'
+                      '<div class="rs-zones">%s</div><div class="rs-n">%02d / 07</div><h3>%s</h3><div class="rs-cnt">%s</div><p>%s</p>%s</div></div>' % (
+                      " on" if i == 0 else "", i, i, mini(k).replace('class="lv-card', 'class="lv-card rs-big'), zones, i + 1, name, cnt, txt, live))
+    return ('<section class="band" id="urovne"><div class="wrap"><div class="eyebrow">%s</div><h2 style="margin-top:30px">%s</h2><p style="max-width:66ch;margin-top:18px">%s</p>'
+            '<div class="rs" id="rs"><div class="rs-tabs" role="tablist" aria-label="%s">%s</div><div class="rs-stage">%s'
+            '<div class="rs-nav"><button type="button" class="btn" data-rs="-1">← %s</button><button type="button" class="btn" data-rs="1">%s →</button></div></div></div>'
+            '<p style="margin-top:28px"><a class="btn" href="%s">%s</a></p></div></section>') % (
+            t["rs_eb"], t["rs_h2"], t["rs_p"], t["rs_tabs_aria"], "".join(tabs), "".join(panels), t["rs_prev"], t["rs_next"],
+            url(l, "/series-02/checklist/"), t["lv_btn"])
 
 # ====================================================================== uvod + Founders
 for l in LANGS:
@@ -178,7 +220,7 @@ for l in LANGS:
            t["eco_aria"], t["eco_pack"], t["eco_r1"], t["price_pack"], t["alt_fabia"], t["eco_r2"], t["price_fabia"],
            t["eco_fine"], url(l, "/founders-series/"), t["eco_more"])
     a, b = section(h, '<section class="band sr-band" id="serie">')
-    h = h[:b] + "\n" + ECO + h[b:]
+    h = h[:b] + "\n" + how(l) + "\n" + ECO + h[b:]
     STAGE = ('<div class="p1-stage" id="p1Stage" aria-hidden="true"><div class="p1-tilt"><img class="p1-card" src="/img/918d9a24.webp" alt="">'
              '<img class="p1-out" src="/img/84746115.webp" alt=""><span class="p1-glare"></span></div><p class="p1-hint">%s</p></div>') % t["hint"]
     i = h.index('<header class="hero-band rl-intro" id="start">'); k = h.index('<ol class="p1-axis"', i)
@@ -187,9 +229,6 @@ for l in LANGS:
     write(p, h)
 
 # ====================================================================== Series 02 + checklist
-AB = "/img/s02-abarth.webp"
-KINDS = ["base", "silver", "gold", "world", "pole", "podium", "champ"]
-NUMS = {"pole": "x/10", "podium": "x/3", "champ": "1/1"}
 CH = [("Japanese Legends", "#f2a7c3"), ("German Icons", "#f08a24"), ("Supercar Legends", "#e10600"), ("Hidden Gems", "#111111")]
 CARS = [
  "Honda Integra Type R DC2", "Mitsubishi 3000GT", "Mitsubishi Lancer Evolution VI TME", "Mitsubishi Lancer Evolution IX", "Nissan 300ZX Z32",
@@ -225,19 +264,14 @@ for l in LANGS:
     chaps = "".join('<div class="s2-chap v-done" aria-label="%s" style="border-top:4px solid %s"><span class="q">?</span><span class="t"><small>%s</small>%s</span></div>' % (n, c, t["vote_done"], n) for n, c in CH)
     s = sub1(r'<div class="s2-chapters">.*?</div></div>(\s*<p class="s2-vote-note">)',
              lambda m: '<div class="s2-chapters" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + chaps + '</div>' + m.group(1), s, "chapters")
-    items = []
-    for i, (k, (name, subt, txt)) in enumerate(zip(KINDS, t["tiers"]), 1):
-        vis = '<div class="lv-card lv-%s"><img src="%s" alt="" loading="lazy">%s%s</div>' % (
-            k, AB, '<span class="lv-num">%s</span>' % NUMS[k] if k in NUMS else "", '<span class="lv-grid"></span>' if k == "world" else "")
-        live = '<span class="lv-live">%s</span>' % t["lv_live"] if k in ("podium", "champ") else ""
-        items.append('<li class="lv-item">%s<div class="lv-step">%02d</div><h3>%s</h3><div class="lv-sub">%s</div><p>%s</p>%s</li>' % (vis, i, name, subt, txt, live))
     cl = url(l, "/series-02/checklist/")
-    LADDER = ('<section class="band" id="urovne"><div class="wrap"><div class="eyebrow">%s</div><div class="lv-head">'
-              '<h2 style="margin-top:30px">%s</h2><div class="lv-scale">%s <i></i> %s</div></div><ol class="lv-list">%s</ol>'
-              '<p style="margin-top:28px"><a class="btn" href="%s">%s</a></p></div></section>') % (
-              t["lv_eb"], t["lv_h2"], t["lv_lo"], t["lv_hi"], "".join(items), cl, t["lv_btn"])
+    LADDER = showcase(l)
     a, b = section(s, '<section class="band" id="urovne">')
     s = s[:a] + LADDER + s[b:]
+    s = must(s, T["leg_rules"][2], t["leg_r3"])
+    s = must(s, texts.LEG_QR[l]["t"], t["qr_t"])
+    s = must(s, texts.LEG_QR[l]["p"], t["qr_p"])
+    s = must(s, '<section class="band" id="predprodej"', how(l, False) + '\n<section class="band" id="predprodej"')
     src_for_cl = s
     s = s.replace('<a href="#auta">', '<a href="%s">%s</a><a href="#auta">' % (cl, t["cl_nav"]), 1)
     s = must(s, "%s</a>\n    </div>" % T["cars_btn2"], '%s</a>\n      <a class="btn" href="%s">%s</a>\n    </div>' % (T["cars_btn2"], cl, t["cl_btn2"]))
